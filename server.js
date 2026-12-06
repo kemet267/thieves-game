@@ -1,9 +1,8 @@
-const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
+const http=require('http'),fs=require('fs'),path=require('path');
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'));
-const server=http.createServer((q,s)=>{s.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});s.end(page)});
-const wss=new WebSocketServer({server}),rooms=new Map();
-const on=p=>p.bot||(p.ws&&p.ws.readyState===1);
-const send=(p,o)=>{if(p.ws&&p.ws.readyState===1)p.ws.send(JSON.stringify(o))};
+const server=http.createServer((q,s)=>{if(q.method==='POST'){let b='';q.on('data',d=>{b+=d;if(b.length>5000)q.destroy()});q.on('end',()=>{let o;try{o=handle(JSON.parse(b))}catch(e){o={err:'خطأ'}}s.writeHead(200,{'Content-Type':'application/json'});s.end(JSON.stringify(o))})}else{s.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});s.end(page)}});
+const rooms=new Map();
+const on=p=>p.bot||(Date.now()-(p.seen||0)<10000);
 const owner=r=>{const o=r.pl.find(p=>on(p)&&!p.bot);return o?o.id:null};
 const str=(s,n)=>String(s==null?'':s).slice(0,n);
 function win(r){let t=0,v=0;r.pl.forEach(p=>{if(p.a)p.role==='t'?t++:v++});r.w=t===0?'v':t>=v?'t':null;return r.w}
@@ -14,7 +13,7 @@ function view(r,p){
  if(p.role==='t')o.mates=r.pl.filter(x=>x.role==='t'&&x.id!==p.id).map(x=>x.n);
  if(['def','vote','rev'].includes(r.ph)){o.sus=r.pl.filter(x=>x.a||x.s).map(x=>({i:x.id,p:x.s?x.s.p:[],c:x.s?x.s.c:{},x:!!x.s}));o.defs=r.pl.filter(x=>x.df!=null).map(x=>({i:x.id,t:x.df}))}
  return o}
-const bc=r=>r.pl.forEach(p=>send(p,view(r,p)));
+const bc=()=>{};
 const alive=r=>r.pl.filter(p=>p.a);
 function toSus(r){alive(r).forEach(p=>{if(on(p))p.m=0;else if(++p.m>2)p.a=false});
  if(win(r)){r.ph='end';return bc(r)}
@@ -43,32 +42,30 @@ function tick(r){botAct(r);const now=Date.now(),ps=alive(r).filter(on),all=f=>ps
  else if(r.ph==='vote'&&(all(p=>p.v)||now>r.t))tally(r);
  else if(r.ph==='rev'&&now>r.t){if(r.w){r.ph='end';bc(r)}else{r.rd++;toSus(r)}}}
 setInterval(()=>{rooms.forEach((r,k)=>{if(!r.pl.some(p=>on(p)&&!p.bot)){if(Date.now()-r.idle>600000)rooms.delete(k);return}r.idle=Date.now();tick(r);bc(r)})},1000);
-wss.on('connection',ws=>{
- ws.on('message',raw=>{let m;try{m=JSON.parse(raw)}catch(e){return}
-  if(m.t==='join'){let r;const id=str(m.id,12),nm=str(m.name,14).trim();if(!id||!nm)return;
-   if(m.create){let c;do{c=String(1000+Math.floor(Math.random()*9000))}while(rooms.has(c));
-    r={code:c,pl:[],ph:'lobby',rd:1,vt:0,t:0,tie:null,top:[],cnt:{},last:null,w:null,idle:Date.now()};rooms.set(c,r)}
-   else r=rooms.get(str(m.code,4));
-   if(!r)return ws.send(JSON.stringify({err:'مفيش غرفة بالكود ده'}));
-   let p=r.pl.find(x=>x.id===id);
-   if(p){p.ws=ws}else{if(r.pl.length>=20)return ws.send(JSON.stringify({err:'الغرفة مليانة'}));
-    p={id,n:nm,ws,a:r.ph==='lobby',role:null,m:0};r.pl.push(p)}
-   ws.pid=id;ws.room=r;return bc(r)}
-  const r=ws.room;if(!r)return;const p=r.pl.find(x=>x.id===ws.pid);if(!p)return;
-  if(m.t==='start'&&r.ph==='lobby'&&owner(r)===p.id){r.pl=r.pl.filter(on);if(r.pl.length<5)return bc(r);
+function handle(m){const id=str(m.id,12);if(!id)return{err:'خطأ'};let r,p;
+ if(m.t==='join'){const nm=str(m.name,14).trim();if(!nm)return{err:'اكتب اسمك'};
+  if(m.create){let c;do{c=String(1000+Math.floor(Math.random()*9000))}while(rooms.has(c));
+   r={code:c,pl:[],ph:'lobby',rd:1,vt:0,t:0,tie:null,top:[],cnt:{},last:null,w:null,idle:Date.now()};rooms.set(c,r)}
+  else r=rooms.get(str(m.code,4));
+  if(!r)return{err:'مفيش غرفة بالكود ده'};
+  p=r.pl.find(x=>x.id===id);
+  if(!p){if(r.pl.length>=20)return{err:'الغرفة مليانة'};p={id,n:nm,a:r.ph==='lobby',role:null,m:0};r.pl.push(p)}
+  p.seen=Date.now();return view(r,p)}
+ r=rooms.get(str(m.code,4));if(!r)return{err:'الغرفة اتقفلت'};p=r.pl.find(x=>x.id===id);if(!p)return{err:'انت مش في الغرفة'};
+ p.seen=Date.now();
+ if(m.t==='start'&&r.ph==='lobby'&&owner(r)===p.id){r.pl=r.pl.filter(on);if(r.pl.length>=5){
    const n=r.pl.length,tc=Math.max(1,Math.floor(n/3)),a=r.pl.map((_,i)=>i<tc?'t':'v');
    for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
    r.pl.forEach((x,i)=>{x.role=a[i];x.a=true;x.m=0;x.rdy=false;x.s=x.df=x.v=null});
-   r.gid=Date.now();r.rd=1;r.w=null;r.last=null;r.ph='role';r.t=Date.now()+60000}
-  else if(m.t==='bots'&&r.ph==='lobby'&&owner(r)===p.id){const n=Math.min(Math.max(+m.n||0,0),20-r.pl.length);for(let i=0;i<n;i++){const k=r.pl.filter(x=>x.bot).length;r.pl.push({id:'bot'+Date.now()+i,n:BN[k%8]+(k>=8?k:'')+' 🤖',bot:true,a:true,role:null,m:0})}}
-  else if(m.t==='unbot'&&r.ph==='lobby'&&owner(r)===p.id){const i=r.pl.map(x=>!!x.bot).lastIndexOf(true);if(i>=0)r.pl.splice(i,1)}
-  else if(m.t==='ready'&&r.ph==='role'&&p.a)p.rdy=true;
-  else if(m.t==='sus'&&r.ph==='sus'&&p.a&&!p.s){const ids=[...new Set(Array.isArray(m.p)?m.p:[])].filter(i=>i!==p.id&&alive(r).some(x=>x.id===i)).slice(0,5),c={};
+   r.gid=Date.now();r.rd=1;r.w=null;r.last=null;r.ph='role';r.t=Date.now()+60000}}
+ else if(m.t==='bots'&&r.ph==='lobby'&&owner(r)===p.id){const n=Math.min(Math.max(+m.n||0,0),20-r.pl.length);for(let i=0;i<n;i++){const k=r.pl.filter(x=>x.bot).length;r.pl.push({id:'bot'+Date.now()+i,n:BN[k%8]+(k>=8?k:'')+' 🤖',bot:true,a:true,role:null,m:0})}}
+ else if(m.t==='unbot'&&r.ph==='lobby'&&owner(r)===p.id){const i=r.pl.map(x=>!!x.bot).lastIndexOf(true);if(i>=0)r.pl.splice(i,1)}
+ else if(m.t==='ready'&&r.ph==='role'&&p.a)p.rdy=true;
+ else if(m.t==='sus'&&r.ph==='sus'&&p.a&&!p.s){const ids=[...new Set(Array.isArray(m.p)?m.p:[])].filter(i=>i!==p.id&&alive(r).some(x=>x.id===i)).slice(0,5),c={};
    ids.forEach(i=>c[i]=str(m.c&&m.c[i],50));p.s={p:ids,c}}
-  else if(m.t==='df'&&r.ph==='def'&&r.top.includes(p.id)&&p.df==null)p.df=str(m.x,140);
-  else if(m.t==='vote'&&r.ph==='vote'&&p.a&&!p.v){const t=str(m.x,12);
+ else if(m.t==='df'&&r.ph==='def'&&r.top.includes(p.id)&&p.df==null)p.df=str(m.x,140);
+ else if(m.t==='vote'&&r.ph==='vote'&&p.a&&!p.v){const t=str(m.x,12);
    if(t!==p.id&&alive(r).some(x=>x.id===t)&&(!r.tie||r.tie.includes(t)))p.v=t}
-  else if(m.t==='again'&&r.ph==='end'&&owner(r)===p.id){r.ph='lobby';r.pl=r.pl.filter(on);r.pl.forEach(x=>{x.role=null;x.a=true;x.rdy=false;x.s=x.df=x.v=null})}
-  tick(r);bc(r)});
- ws.on('close',()=>{const r=ws.room;if(r)bc(r)})});
+ else if(m.t==='again'&&r.ph==='end'&&owner(r)===p.id){r.ph='lobby';r.pl=r.pl.filter(on);r.pl.forEach(x=>{x.role=null;x.a=true;x.rdy=false;x.s=x.df=x.v=null})}
+ tick(r);return view(r,p)}
 server.listen(process.env.PORT||3000,()=>console.log('running'));

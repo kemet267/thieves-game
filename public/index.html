@@ -53,11 +53,9 @@ var $=function(i){return document.getElementById(i)},esc=function(s){return Stri
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 var me={id:ls('uid')||Math.random().toString(36).slice(2,10),n:ls('nm')||''};ls('uid',me.id);
 var ws,st=null,stT=0,seenCard='',lastKey='',sel=[],why={},errMsg='',joining=false;
-function tx(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function conn(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
-ws.onopen=function(){var c=ls('code');if(c&&me.n)tx({t:'join',code:c,id:me.id,name:me.n})};
-ws.onmessage=function(e){var m=JSON.parse(e.data);if(m.err){errMsg=m.err;ls('code',null);st=null;lastKey='';startScr();return}errMsg='';st=m;stT=Date.now();ls('code',m.code);view()};
-ws.onclose=function(){setTimeout(conn,1500)}}
+function tx(o){o.id=me.id;if(o.code===undefined)o.code=ls('code')||'';fetch('/api',{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()}).then(got).catch(function(){})}
+function got(m){if(m.err){errMsg=m.err;ls('code',null);st=null;lastKey='';startScr();return}errMsg='';st=m;stT=Date.now();ls('code',m.code);view()}
+function conn(){var c=ls('code');if(c&&me.n)tx({t:'join',code:c,name:me.n});setInterval(function(){if(ls('code'))tx({t:'poll'})},1200)}
 function sec(){return st?Math.max(0,st.left-Math.floor((Date.now()-stT)/1000)):0}
 function nm(id){var p=st.pl.find(function(p){return p.i===id});return p?p.n:'؟'}
 function enter(create){var n=$('nm').value.trim().slice(0,14);if(!n){$('er').textContent='اكتب اسمك الأول';return}
