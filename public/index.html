@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حراميه وأهل القريه</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--pn:rgba(20,26,50,.82);--gold:#f2b84b;--red:#e5484d;--grn:#3fb97a;--tx:#eef0f8;--mu:#9aa3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px}
+h1{text-align:center;color:var(--gold);margin:6px 0 2px;font-size:28px;text-shadow:0 2px 12px #000}
+.sub{text-align:center;color:var(--mu);margin:0 0 12px;font-size:14px}
+.pn{background:var(--pn);backdrop-filter:blur(8px);border:1px solid #ffffff1a;border-radius:16px;padding:14px;margin:10px 0}
+button{background:var(--gold);color:#1a1200;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;width:100%;margin:6px 0;cursor:pointer;font-family:inherit}
+button.s{background:#2a3358;color:var(--tx)}button:disabled{opacity:.4}
+input,textarea{width:100%;background:#0d1330;color:var(--tx);border:1px solid #ffffff2a;border-radius:10px;padding:11px;font-size:16px;margin:5px 0;font-family:inherit}
+.chip{display:inline-block;background:#232c52;border-radius:20px;padding:8px 14px;margin:4px;cursor:pointer;border:2px solid transparent}
+.chip.on{border-color:var(--gold);background:#3a3320}.chip.rd.on{border-color:var(--red);background:#3a2024}
+.code{font-size:42px;letter-spacing:8px;text-align:center;color:var(--gold);font-weight:800}
+.tm{float:left;background:#000a;border-radius:20px;padding:2px 12px;color:var(--gold);font-weight:700}
+.mu{color:var(--mu);font-size:14px}.bad{color:var(--red)}.good{color:var(--grn)}
+#ov{position:fixed;inset:0;z-index:5;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.card{width:230px;height:320px;perspective:900px}
+.inner{position:relative;width:100%;height:100%;transition:transform .9s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:14px;box-shadow:0 10px 40px #000}
+.bk{background:repeating-linear-gradient(45deg,#2b3a78,#2b3a78 10px,#1f2b5c 10px,#1f2b5c 20px);border:3px solid var(--gold);font-size:70px}
+.ft{transform:rotateY(180deg);font-size:22px;border:3px solid var(--gold)}
+.ft.t{background:linear-gradient(160deg,#5a1218,#240609)}.ft.v{background:linear-gradient(160deg,#17583a,#072015)}
+.big{font-size:64px}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="app"></div>
+<div id="ov"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ---------- 3D night village ----------
+(function(){try{if(!window.THREE)return;var c=document.getElementById('bg'),R=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,200);
+S.fog=new THREE.Fog(0x0b1020,14,46);S.add(new THREE.AmbientLight(0x6670aa,.9));var L=new THREE.DirectionalLight(0xfff2c0,1.1);L.position.set(-8,12,6);S.add(L);
+var gr=new THREE.Mesh(new THREE.CircleGeometry(34,48),new THREE.MeshLambertMaterial({color:0x1a2a1f}));gr.rotation.x=-Math.PI/2;S.add(gr);
+for(var i=0;i<16;i++){var G=new THREE.Group(),a=i/16*6.28,d=6+Math.random()*10;
+var b=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.3,1.6),new THREE.MeshLambertMaterial({color:0x8a6a4a}));b.position.y=.65;
+var t=new THREE.Mesh(new THREE.ConeGeometry(1.4,1.1,4),new THREE.MeshLambertMaterial({color:0x7a2f2f}));t.position.y=1.85;t.rotation.y=.78;
+var w=new THREE.Mesh(new THREE.PlaneGeometry(.4,.4),new THREE.MeshBasicMaterial({color:0xffd27a}));w.position.set(0,.7,.81);
+G.add(b,t,w);G.position.set(Math.cos(a)*d,0,Math.sin(a)*d);G.rotation.y=Math.random()*6;S.add(G)}
+var m=new THREE.Mesh(new THREE.SphereGeometry(2.6,24,24),new THREE.MeshBasicMaterial({color:0xfff4c8}));m.position.set(-12,13,-22);S.add(m);
+var P=[];for(i=0;i<400;i++)P.push((Math.random()-.5)*120,Math.random()*40+4,(Math.random()-.5)*120);
+var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.25})));
+function rs(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}rs();addEventListener('resize',rs);
+var tt=0;(function an(){tt+=.0012;C.position.set(Math.sin(tt)*17,5,Math.cos(tt)*17);C.lookAt(0,2.5,0);R.render(S,C);requestAnimationFrame(an)})()}catch(e){}})();
+
+// ---------- game ----------
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+var me={id:ls('uid')||Math.random().toString(36).slice(2,10),n:ls('nm')||''};ls('uid',me.id);
+var ws,st=null,stT=0,seenCard='',lastKey='',sel=[],why={},errMsg='',joining=false;
+function tx(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function conn(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+ws.onopen=function(){var c=ls('code');if(c&&me.n)tx({t:'join',code:c,id:me.id,name:me.n})};
+ws.onmessage=function(e){var m=JSON.parse(e.data);if(m.err){errMsg=m.err;ls('code',null);st=null;lastKey='';startScr();return}errMsg='';st=m;stT=Date.now();ls('code',m.code);view()};
+ws.onclose=function(){setTimeout(conn,1500)}}
+function sec(){return st?Math.max(0,st.left-Math.floor((Date.now()-stT)/1000)):0}
+function nm(id){var p=st.pl.find(function(p){return p.i===id});return p?p.n:'؟'}
+function enter(create){var n=$('nm').value.trim().slice(0,14);if(!n){$('er').textContent='اكتب اسمك الأول';return}
+me.n=n;ls('nm',n);var c=create?'':$('cd').value.trim();if(!create&&!c){$('er').textContent='اكتب كود الغرفة';return}
+tx({t:'join',create:create?1:0,code:c,id:me.id,name:n})}
+window.enter=enter;
+window.A={ready:function(){tx({t:'ready'})},
+tog:function(id){var i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else if(sel.length<5)sel.push(id);lastKey='';view()},
+sus:function(){var c={};sel.forEach(function(id){var e=$('w'+id);c[id]=e?e.value:''});tx({t:'sus',p:sel,c:c});sel=[];why={}},
+vote:function(id){tx({t:'vote',x:id})},df:function(){tx({t:'df',x:$('dft').value})},
+ok:function(){seenCard=st.gid+st.role;$('ov').style.display='none'},
+start:function(){tx({t:'start'})},bots:function(n){tx({t:'bots',n:n})},unbot:function(){tx({t:'unbot'})},again:function(){tx({t:'again'})}};
+function head(){return '<h1>🕵️ حراميه وأهل القريه</h1>'}
+function startScr(){$('app').innerHTML=head()+'<p class="sub">لعبة شك وتصويت أونلاين</p><div class="pn"><input id="nm" placeholder="اسمك" value="'+esc(me.n)+'"><button onclick="enter(true)">🏠 إنشاء غرفة جديدة</button><div class="mu" style="text-align:center">أو ادخل غرفة صاحبك</div><input id="cd" placeholder="كود الغرفة" inputmode="numeric"><button class="s" onclick="enter(false)">🚪 دخول</button><div id="er" class="bad">'+esc(errMsg)+'</div></div>'}
+function card(){var o=$('ov');if(!st||!st.role||['sus','def','vote','rev'].indexOf(st.ph)<0||seenCard===st.gid+st.role)return;
+var th=st.role==='t';o.innerHTML='<div class="card" id="cd2"><div class="inner"><div class="face bk">؟</div><div class="face ft '+st.role+'"><div class="big">'+(th?'🥷':'🧑‍🌾')+'</div><b>'+(th?'انت حرامي!':'انت من أهل القريه')+'</b>'+(th?'<div class="mu" style="margin-top:8px">زمايلك: '+(st.mates.length?st.mates.map(esc).join('، '):'انت لوحدك')+'</div>':'')+'</div></div></div><button style="max-width:230px;margin-top:20px" onclick="A.ok()">تمام ✅</button>';
+o.style.display='flex';setTimeout(function(){var e=$('cd2');if(e)e.classList.add('flip')},300)}
+function view(){var tm=$('tm');if(tm)tm.textContent=st&&st.ph!=='end'&&st.ph!=='lobby'?sec()+'ث':'';
+if(!st)return;var k=[st.ph,st.rd,st.vt,st.w,st.owner===st.me,st.pl.map(function(p){return p.i+p.a+p.c}).join(),st.rdy,JSON.stringify(st.my),(st.defs||[]).length,JSON.stringify(st.sus||[])].join('|');
+if(k===lastKey)return;lastKey=k;card();
+var mp=st.pl.find(function(p){return p.i===st.me}),al=mp&&mp.a,isO=st.owner===st.me,B='',
+h=head()+'<div class="pn"><span class="tm" id="tm"></span><span class="mu">غرفة </span><b>'+esc(st.code)+'</b></div>',
+oth=st.pl.filter(function(p){return p.a&&p.i!==st.me});
+if(st.ph==='lobby'){B='<div class="pn"><div class="code">'+esc(st.code)+'</div><p class="mu" style="text-align:center">ابعت الرابط والكود لصحابك</p><b>اللاعبين ('+st.pl.length+'):</b><div>'+st.pl.map(function(p){return '<span class="chip">'+esc(p.n)+(p.c?'':' ⚠️')+'</span>'}).join('')+'</div>'+(isO?(st.pl.length<5?'<button class="s" onclick="A.bots('+(5-st.pl.length)+')">🤖 كمّل بـ '+(5-st.pl.length)+' لاعب كمبيوتر</button>':'')+'<button class="s" onclick="A.bots(1)">➕ لاعب كمبيوتر</button>'+(st.pl.some(function(p){return /🤖/.test(p.n)})?'<button class="s" onclick="A.unbot()">➖ شيل لاعب كمبيوتر</button>':'')+'<button onclick="A.start()" '+(st.pl.length<5?'disabled':'')+'>🎬 ابدأ اللعبة'+(st.pl.length<5?' (محتاجين 5 على الأقل)':'')+'</button>':'<p class="mu">مستني صاحب الغرفة يبدأ…</p>')+'</div>'}
+else if(!st.role)B='<div class="pn">اللعبة شغالة بالفعل. اتفرج واستنى اللعبة الجاية 👀</div>';
+else if(st.ph==='role')B='<div class="pn" style="text-align:center"><div class="big">🃏</div><b>كل واحد يسحب كارته</b><p class="mu">لما الكل يدوس جاهز الكروت هتتقلب</p><button onclick="A.ready()" '+(st.my.rdy?'disabled':'')+'>'+(st.my.rdy?'✅ مستني الباقي…':'اسحب الكارت — جاهز')+'</button><div class="mu">جاهزين: '+st.rdy+' من '+st.pl.length+'</div></div>';
+else if(st.ph==='sus')B='<div class="pn"><b>🔎 جولة الشك '+st.rd+'</b><p class="mu">'+(al?'اختار لحد 5 تشك فيهم واكتب السبب':'انت خرجت… بتتفرج بس')+'</p>'+(al&&!st.my.s?oth.map(function(p){return '<span class="chip'+(sel.indexOf(p.i)>=0?' on':'')+'" onclick="A.tog(\''+p.i+'\')">'+esc(p.n)+'</span>'}).join('')+sel.map(function(id){return '<input id="w'+id+'" maxlength="50" placeholder="ليه شكيت في '+esc(nm(id))+'؟" value="'+esc(why[id]||'')+'" oninput="why[\''+id+'\']=this.value">'}).join('')+'<button onclick="A.sus()">تأكيد الشك ✔️</button>':(st.my.s?'<p class="good">✅ تم. مستني الباقي…</p>':''))+'</div>';
+else if(st.ph==='def'){B='<div class="pn"><b>📋 مين شك في مين</b>'+(st.sus||[]).map(function(x){return '<div style="margin:8px 0"><b>'+esc(nm(x.i))+'</b> '+(x.p.length?'شك في:<br>'+x.p.map(function(id){return '• '+esc(nm(id))+(x.c[id]?' — <span class="mu">'+esc(x.c[id])+'</span>':'')}).join('<br>'):'<span class="mu">امتنع</span>')+'</div>'}).join('')+'</div><div class="pn"><b>🛡️ أكتر شك:</b> '+st.top.map(function(i){return esc(nm(i))+' ('+st.cnt[i]+')'}).join('، ')+(st.top.indexOf(st.me)>=0?(st.my.df?'<p class="good">✅ بعت تبريرك</p>':'<textarea id="dft" rows="3" maxlength="140" placeholder="برر عن نفسك…"></textarea><button onclick="A.df()">ابعت التبرير</button>'):'')+(st.defs||[]).map(function(d){return '<div class="pn">💬 <b>'+esc(nm(d.i))+':</b> '+esc(d.t)+'</div>'}).join('')+'</div>'}
+else if(st.ph==='vote'){var cand=oth.filter(function(p){return !st.tie||st.tie.indexOf(p.i)>=0});B='<div class="pn"><b>🗳️ '+(st.vt===2?'تصويت إعادة بين المتعادلين':'جولة التصويت')+'</b><p class="mu">'+(al?'صوّت على واحد بس':'انت خرجت… بتتفرج')+'</p>'+(al&&!st.my.v?cand.map(function(p){return '<button class="s" onclick="A.vote(\''+p.i+'\')">'+esc(p.n)+'</button>'}).join(''):(st.my.v?'<p class="good">✅ صوتك اتسجل</p>':''))+'</div>'}
+else if(st.ph==='rev')B='<div class="pn" style="text-align:center">'+(st.last?'<div class="big">'+(st.last.r==='t'?'🥷':'🧑‍🌾')+'</div><b>'+esc(st.last.n)+' خرج…</b><p class="'+(st.last.r==='t'?'good':'bad')+'">كان '+(st.last.r==='t'?'حرامي!':'من أهل القريه')+'</p>':'<div class="big">🤝</div><b>تعادل… محدش خرج</b>')+'</div>';
+else if(st.ph==='end')B='<div class="pn" style="text-align:center"><div class="big">'+(st.w==='t'?'🥷':'🏆')+'</div><h2 class="'+(st.w==='t'?'bad':'good')+'">'+(st.w==='t'?'الحراميه كسبوا!':'أهل القريه كسبوا!')+'</h2>'+st.pl.map(function(p){return '<div>'+(p.rv==='t'?'🥷':p.rv?'🧑‍🌾':'👀')+' '+esc(p.n)+'</div>'}).join('')+(isO?'<button onclick="A.again()">🔄 لعبة جديدة</button>':'')+'</div>';
+if(st.ph!=='lobby'&&st.ph!=='end'&&st.role)B+='<div class="pn mu">الأحياء: '+st.pl.filter(function(p){return p.a}).map(function(p){return esc(p.n)+(p.c?'':' ⚠️')}).join('، ')+'</div>';
+$('app').innerHTML=h+B;var t2=$('tm');if(t2)t2.textContent=st.ph!=='end'&&st.ph!=='lobby'?sec()+'ث':''}
+setInterval(view,1000);startScr();conn();
+</script></body></html>
